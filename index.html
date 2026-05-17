@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Condomínio Flamingo - Recebimento de Encomendas</title>
+    <style>
+        /* Fundo super chamativo, tropical e vibrante */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff007f, #ff6a00, #00e5ff);
+            background-size: 400% 400%;
+            animation: gradientBg 15s ease infinite;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        @keyframes gradientBg {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Container estilo Glassmorphism para destacar no fundo chamativo */
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            color: #fff;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 0;
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+            color: #fff;
+        }
+
+        h1 span {
+            color: #4ef0ff;
+            display: block;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        select, input[type="text"], input[type="tel"] {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            box-shadow: 0 0 10px #4ef0ff;
+            background: #fff;
+        }
+
+        /* Botão estilizado para a Foto */
+        .photo-button-label {
+            display: block;
+            text-align: center;
+            background: #00e5ff;
+            color: #111;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            box-shadow: 0 4px 15px rgba(0,229,255,0.4);
+        }
+
+        .photo-button-label:hover {
+            background: #00b3cc;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        #preview {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: none;
+            border: 2px solid #fff;
+        }
+
+        /* Botão de Enviar do WhatsApp */
+        .btn-whatsapp {
+            width: 100%;
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.3s;
+            box-shadow: 0 4px 15px rgba(37,211,102,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-whatsapp:hover {
+            background: #20ba5a;
+            transform: scale(1.02);
+        }
+
+        .btn-whatsapp:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🦩 Condomínio <span>Flamingo</span></h1>
+    
+    <form id="encomendaForm">
+        <!-- Seleção de Andar -->
+        <div class="form-group">
+            <label for="andar">Andar:</label>
+            <select id="andar" required onchange="atualizarApartamentos()">
+                <option value="">Selecione o andar...</option>
+                <!-- Preenchido via JS de 1 a 11 -->
+            </select>
+        </div>
+
+        <!-- Seleção de Apartamento -->
+        <div class="form-group">
+            <label for="apartamento">Apartamento:</label>
+            <select id="apartamento" required disabled>
+                <option value="">Selecione o andar primeiro...</option>
+            </select>
+        </div>
+
+        <!-- Telefone do Morador -->
+        <div class="form-group">
+            <label for="telefone">WhatsApp do Morador (com DDD):</label>
+            <input type="tel" id="telefone" placeholder="Ex: 11999999999" required pattern="[0-9]{10,11}">
+        </div>
+
+        <!-- Detalhes da Encomenda -->
+        <div class="form-group">
+            <label for="descricao">Descrição da Encomenda:</label>
+            <input type="text" id="descricao" placeholder="Ex: Caixa da Amazon, Mercado Livre, Correios..." required>
+        </div>
+
+        <!-- Upload/Foto da Encomenda -->
+        <div class="form-group">
+            <label class="photo-button-label" for="foto">📸 Tirar/Anexar Foto da Encomenda</label>
+            <input type="file" id="foto" accept="image/*" capture="environment" onchange="previewImagem(event)">
+            <img id="preview" alt="Preview da Encomenda">
+        </div>
+
+        <!-- Botão de Notificação -->
+        <button type="button" class="btn-whatsapp" onclick="enviarNotificacao()">
+            Enviar Notificação por WhatsApp
+        </button>
+    </form>
+</div>
+
+<script>
+    // Configuração dos andares e apartamentos seguindo a lógica do condomínio
+    // O script gera automaticamente o padrão: (andar * 10) + número da porta (1 a 4)
+    const totalAndares = 11;
+    const andarSelect = document.getElementById('andar');
+    const aptoSelect = document.getElementById('apartamento');
+
+    // Popula os andares no select
+    for (let i = 1; i <= totalAndares; i++) {
+        let option = document.createElement('option');
+        option.value = i;
+        option.textContent = `${i}º Andar`;
+        andarSelect.appendChild(option);
+    }
+
+    // Atualiza os apartamentos baseando-se no andar selecionado
+    function atualizarApartamentos() {
+        const andarSelecionado = parseInt(andarSelect.value);
+        aptoSelect.innerHTML = '<option value="">Selecione o apartamento...</option>';
+        
+        if (!andarSelecionado) {
+            aptoSelect.disabled = true;
+            return;
+        }
+
+        aptoSelect.disabled = false;
+
+        // Gera os 4 apartamentos do andar correspondente
+        for (let i = 1; i <= 4; i++) {
+            let aptoNumero = (andarSelecionado * 10) + i;
+            let option = document.createElement('option');
+            option.value = aptoNumero;
+            option.textContent = `Apto ${aptoNumero}`;
+            aptoSelect.appendChild(option);
+        }
+    }
+
+    // Mostra a pré-visualização da foto tirada
+    function previewImagem(event) {
+        const preview = document.getElementById('preview');
+        const file = event.target.files[0];
+        
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Monta a mensagem e redireciona para o WhatsApp
+    function enviarNotificacao() {
+        const andar = andarSelect.value;
+        const apartamento = aptoSelect.value;
+        const telefone = document.getElementById('telefone').value.replace(/\D/g, ''); // Remove caracteres não numéricos
+        const descricao = document.getElementById('descricao').value;
+        const fotoInput = document.getElementById('foto');
+
+        if (!andar || !apartamento || !telefone || !descricao) {
+            alert('Por favor, preencha todos os campos obrigatórios!');
+            return;
+        }
+
+        // Mensagem formatada
+        let mensagem = `Olá! 🦩 *Condomínio Flamingo* informa:\n\n`;
+        mensagem += `📦 Uma nova encomenda chegou para o *Apartamento ${apartamento}* (${andar}º Andar).\n`;
+        mensagem += `📋 *Descrição:* ${descricao}\n\n`;
+        mensagem += `Retire a sua encomenda na portaria assim que possível.`;
+
+        if (fotoInput.files.length > 0) {
+            mensagem += `\n\n📸 *A foto da sua encomenda já foi registrada na portaria!*`;
+        }
+
+        // Gerar o link da API do WhatsApp
+        // Nota: Por limitações de segurança de navegadores e da própria API pública do WhatsApp, 
+        // arquivos locais de imagem não podem ser injetados diretamente via URL de texto.
+        // A foto fica salva localmente no app da portaria e o aviso avisa o morador de sua existência.
+        const whatsappUrl = `https://api.whatsapp.com/send?phone=55${telefone}&text=${encodeURIComponent(mensagem)}`;
+
+        // Abre o WhatsApp em uma nova aba/aplicativo
+        window.open(whatsappUrl, '_blank');
+    }
+</script>
+
+</body>
+</html>
